@@ -149,6 +149,12 @@ public:
     {
         cells_.fill(' ');
         rngSeed_ = 0xC0FFEEu;
+        audioReady_ = IsAudioDeviceReady();
+        if (!audioReady_)
+        {
+            return;
+        }
+
         clickSound_ = MakeTone(560.0f, 0.085f, 0.18f, 120.0f, 0.25f);
         hoverSound_ = MakeTone(980.0f, 0.035f, 0.08f, -160.0f, 0.15f);
         aiSound_ = MakeTone(360.0f, 0.105f, 0.14f, -80.0f, 0.35f);
@@ -159,6 +165,11 @@ public:
 
     ~Game()
     {
+        if (!audioReady_)
+        {
+            return;
+        }
+
         UnloadSound(clickSound_);
         UnloadSound(hoverSound_);
         UnloadSound(aiSound_);
@@ -229,6 +240,7 @@ private:
     bool draw_ = false;
     bool vsCpu_ = true;
     bool soundEnabled_ = true;
+    bool audioReady_ = false;
     std::array<int, 3> winCells_{-1, -1, -1};
 
     void UpdateButtons()
@@ -627,7 +639,7 @@ private:
 
     void Play(Sound sound) const
     {
-        if (soundEnabled_)
+        if (soundEnabled_ && audioReady_)
         {
             PlaySound(sound);
         }
@@ -839,19 +851,24 @@ int main()
     SetTargetFPS(60);
 
     Font font = GetFontDefault();
-    Game game;
-
-    while (!WindowShouldClose())
     {
-        const float dt = std::min(GetFrameTime(), 1.0f / 20.0f);
-        game.Update(dt);
+        Game game;
 
-        BeginDrawing();
-        game.Draw(font);
-        EndDrawing();
+        while (!WindowShouldClose())
+        {
+            const float dt = std::min(GetFrameTime(), 1.0f / 20.0f);
+            game.Update(dt);
+
+            BeginDrawing();
+            game.Draw(font);
+            EndDrawing();
+        }
     }
 
-    CloseAudioDevice();
+    if (IsAudioDeviceReady())
+    {
+        CloseAudioDevice();
+    }
     CloseWindow();
     return 0;
 }
