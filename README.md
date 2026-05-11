@@ -17,7 +17,7 @@ raylib obsługiwaną przez CMake.
 ## Wymagania
 
 - CMake 3.24+,
-- kompilator C++20,
+- kompilator C++20 (taski VS Code używają `g++`),
 - Visual Studio Code z rozszerzeniami C/C++ i CMake Tools,
 - na Linuksie typowe biblioteki OpenGL/X11/audio wymagane przez raylib.
 
@@ -31,7 +31,7 @@ raylib obsługiwaną przez CMake.
 ## Uruchomienie z terminala
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
 cmake --build build --parallel
 ./build/glass_tictactoe
 ```
